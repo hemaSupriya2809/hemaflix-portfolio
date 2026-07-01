@@ -1,0 +1,643 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   CSS CUSTOM PROPERTIES
+============================================================ */
+:root {
+  --bg: #08090D;
+  --card: #101722;
+  --curtain: #6A1034;
+  --accent1: #FF4F87;
+  --accent2: #00D9FF;
+  --highlight: #F5C65B;
+  --text: #F8FAFC;
+  --muted: #AAB2C5;
+  --glow1: rgba(255, 79, 135, 0.35);
+  --glow2: rgba(0, 217, 255, 0.35);
+  --glow3: rgba(245, 198, 91, 0.35);
+  --font-cinzel: "Cinzel", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  --font-inter: "Inter", sans-serif;
+}
+
+/* ============================================================
+   RESET & BASE
+============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--curtain); border-radius: 2px; }
+
+/* ============================================================
+   FOCUS
+============================================================ */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent1);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+============================================================ */
+.cursor-dot {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  background: var(--accent1);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.18s, height 0.18s, background 0.18s;
+  mix-blend-mode: screen;
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 79, 135, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-glow {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9997;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 79, 135, 0.07) 0%, transparent 70%);
+}
+
+/* ============================================================
+   SCROLL PROGRESS
+============================================================ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(to right, var(--accent1), var(--accent2), var(--highlight));
+  z-index: 2000;
+  transition: width 0.08s linear;
+  box-shadow: 0 0 8px var(--glow1);
+}
+
+/* ============================================================
+   REVEAL ANIMATIONS
+============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+.reveal.in { opacity: 1; transform: none; }
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-44px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+.reveal-left.in { opacity: 1; transform: none; }
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(44px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+.reveal-right.in { opacity: 1; transform: none; }
+
+.rd1 { transition-delay: 0.1s; }
+.rd2 { transition-delay: 0.22s; }
+.rd3 { transition-delay: 0.34s; }
+.rd4 { transition-delay: 0.46s; }
+.rd5 { transition-delay: 0.58s; }
+
+/* ============================================================
+   INTRO SCENE
+============================================================ */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.spotlight-cone {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 130vh;
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 58deg,
+    rgba(245,198,91,0.04) 75deg,
+    rgba(245,198,91,0.14) 90deg,
+    rgba(255,79,135,0.06) 100deg,
+    rgba(245,198,91,0.14) 110deg,
+    rgba(245,198,91,0.04) 125deg,
+    transparent 142deg
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  animation: coneFade 2.2s 1.2s forwards;
+  opacity: 0;
+}
+
+@keyframes coneFade { to { opacity: 1; } }
+
+.smoke-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(106,16,52,0.18), transparent);
+  pointer-events: none;
+  animation: smokeShift 10s ease-in-out infinite alternate;
+}
+
+@keyframes smokeShift {
+  from { opacity: 0.5; transform: scaleX(1) skewX(0deg); }
+  to   { opacity: 0.9; transform: scaleX(1.06) skewX(0.5deg); }
+}
+
+.curtain-rod {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  z-index: 4;
+  background: linear-gradient(to bottom, #8b6914, #c9a227, #8b6914);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 20px rgba(245,198,91,0.3);
+}
+
+.curtain-finial {
+  position: absolute;
+  top: -5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f5d060, #8b6914);
+  box-shadow: 0 0 12px rgba(245,198,91,0.5);
+}
+
+.curtain-panel {
+  width: 52%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(to bottom, transparent, transparent 50px, rgba(0,0,0,0.12) 50px, rgba(0,0,0,0.12) 51px),
+    linear-gradient(to bottom, #2d0015, var(--curtain) 35%, #4a0025 65%, #2d0015);
+  position: relative;
+  transition: transform 2s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+.nav-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 0 clamp(16px, 4vw, 48px);
+  background: linear-gradient(to bottom, rgba(8,9,13,0.96), rgba(8,9,13,0));
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(245,198,91,0.06);
+  transition: background 0.4s, border-color 0.4s;
+}
+.nav-bar.scrolled {
+  background: rgba(8,9,13,0.98) !important;
+  border-bottom-color: rgba(245,198,91,0.1) !important;
+}
+
+/* ============================================================
+   STAGE LIGHTS
+============================================================ */
+.stage-light {
+  position: absolute;
+  top: -40%;
+  width: 260px;
+  height: 160%;
+  transform-origin: top center;
+  animation: swingLight 14s ease-in-out infinite;
+  pointer-events: none;
+}
+.stage-light.pink {
+  background: conic-gradient(from 180deg at 50% 0%, transparent 66deg, rgba(255,79,135,0.03) 78deg, rgba(255,79,135,0.055) 90deg, rgba(255,79,135,0.03) 102deg, transparent 114deg);
+}
+.stage-light.cyan {
+  background: conic-gradient(from 180deg at 50% 0%, transparent 66deg, rgba(0,217,255,0.025) 78deg, rgba(0,217,255,0.05) 90deg, rgba(0,217,255,0.025) 102deg, transparent 114deg);
+  animation-delay: -5s;
+  animation-duration: 18s;
+}
+.stage-light.gold {
+  background: conic-gradient(from 180deg at 50% 0%, transparent 66deg, rgba(245,198,91,0.02) 78deg, rgba(245,198,91,0.04) 90deg, rgba(245,198,91,0.02) 102deg, transparent 114deg);
+  animation-delay: -9s;
+  animation-duration: 22s;
+}
+@keyframes swingLight {
+  0%, 100% { transform: rotate(-14deg); }
+  50%       { transform: rotate(14deg); }
+}
+
+/* ============================================================
+   LOBBY RINGS
+============================================================ */
+.lobby-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  pointer-events: none;
+  animation: ringBreathe 7s ease-in-out infinite;
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 52%;
+}
+@keyframes ringBreathe {
+  0%, 100% { opacity: 0.04; transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 0.09; transform: translate(-50%, -50%) scale(1.03); }
+}
+
+/* ============================================================
+   PROJECT CARD
+============================================================ */
+.project-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94), border-color 0.45s, box-shadow 0.45s;
+  position: relative;
+  cursor: none;
+  transform-style: preserve-3d;
+}
+.project-card:hover {
+  border-color: rgba(255,79,135,0.3);
+  box-shadow: 0 24px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,79,135,0.12), 0 0 65px rgba(255,79,135,0.09);
+}
+.card-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.025), transparent);
+  background-size: 300% 100%;
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: cardShimmer 2.5s linear infinite;
+}
+.project-card:hover .card-shimmer { opacity: 1; }
+@keyframes cardShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+   TROPHY CARD
+============================================================ */
+.trophy-card {
+  background: var(--card);
+  border: 1px solid rgba(245,198,91,0.12);
+  border-radius: 6px;
+  padding: 26px 22px;
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.trophy-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--highlight), transparent);
+}
+.trophy-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(245,198,91,0.3);
+  box-shadow: 0 22px 65px rgba(0,0,0,0.4), 0 0 45px rgba(245,198,91,0.14);
+}
+
+/* ============================================================
+   SKILL CHIP
+============================================================ */
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 3px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.skill-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--glow2), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.skill-chip:hover {
+  color: var(--text);
+  border-color: rgba(0,217,255,0.4);
+  transform: translateY(-3px);
+  box-shadow: 0 0 28px var(--glow2), 0 8px 20px rgba(0,0,0,0.25);
+}
+.skill-chip:hover::before { opacity: 1; }
+
+/* ============================================================
+   SKILL BAR
+============================================================ */
+.skill-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0%;
+  background: linear-gradient(to right, var(--accent1), var(--accent2));
+  box-shadow: 0 0 8px var(--glow2);
+  transition: width 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ============================================================
+   STAGE FRAME
+============================================================ */
+.stage-frame {
+  border: 1px solid rgba(245,198,91,0.18);
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--card), rgba(106,16,52,0.12));
+  box-shadow: 0 0 90px rgba(106,16,52,0.25), 0 0 0 1px rgba(245,198,91,0.04);
+  animation: frameBreathe 6s ease-in-out infinite;
+}
+@keyframes frameBreathe {
+  0%, 100% { box-shadow: 0 0 80px rgba(106,16,52,0.2), 0 0 0 1px rgba(245,198,91,0.04); }
+  50%       { box-shadow: 0 0 110px rgba(106,16,52,0.35), 0 0 30px rgba(245,198,91,0.08), 0 0 0 1px rgba(245,198,91,0.08); }
+}
+
+/* ============================================================
+   CONTACT LINK
+============================================================ */
+.contact-link-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.35s;
+}
+.contact-link-item:hover {
+  border-color: var(--accent1);
+  box-shadow: 0 0 28px var(--glow1);
+  transform: translateX(6px);
+}
+
+/* ============================================================
+   FORM
+============================================================ */
+.form-input,
+.form-textarea {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 13px 15px;
+  color: var(--text);
+  font-family: var(--font-inter);
+  font-size: 14px;
+  transition: all 0.3s;
+  outline: none;
+  resize: none;
+  width: 100%;
+}
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--accent1);
+  box-shadow: 0 0 0 3px rgba(255,79,135,0.09), 0 0 18px rgba(255,79,135,0.07);
+  background: rgba(16,23,34,0.95);
+}
+
+/* ============================================================
+   PLAYBILL
+============================================================ */
+.playbill-cover {
+  background: linear-gradient(145deg, var(--card), rgba(16,23,34,0.85));
+  border: 1px solid rgba(245,198,91,0.22);
+  border-radius: 8px;
+  padding: 60px 52px;
+  position: relative;
+  overflow: hidden;
+}
+.playbill-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(245,198,91,0.07) 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 48px, rgba(245,198,91,0.025) 48px, rgba(245,198,91,0.025) 49px);
+}
+
+/* ============================================================
+   MIRROR BULBS
+============================================================ */
+.mirror-bulb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: bulbPulse 2.2s ease-in-out infinite;
+}
+.mirror-bulb.gold {
+  background: var(--highlight);
+  box-shadow: 0 0 12px var(--highlight), 0 0 22px rgba(245,198,91,0.35);
+}
+.mirror-bulb.pink {
+  background: var(--accent1);
+  box-shadow: 0 0 12px var(--accent1), 0 0 22px var(--glow1);
+}
+@keyframes bulbPulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50%       { opacity: 1; transform: scale(1.12); }
+}
+
+/* ============================================================
+   FOOTER — OVATION
+============================================================ */
+.ovation-hand {
+  display: inline-block;
+  animation: clapHands 0.9s ease-in-out infinite;
+}
+@keyframes clapHands {
+  0%, 100% { transform: rotate(-12deg) scale(1); }
+  50%       { transform: rotate(12deg) scale(1.1); }
+}
+
+/* ============================================================
+   SECTION GLOW DIVIDER
+============================================================ */
+.section-glow-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,79,135,0.1), rgba(0,217,255,0.1), transparent);
+}
+
+/* ============================================================
+   THEATRE GRID BG
+============================================================ */
+.theatre-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 70%);
+}
+
+/* ============================================================
+   CONFETTI
+============================================================ */
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 600;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   TIMELINE
+============================================================ */
+.timeline-line {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--accent1), var(--accent2), transparent);
+}
+
+/* ============================================================
+   GRADIENT TEXT UTILITY
+============================================================ */
+.gradient-text-gold-pink {
+  background: linear-gradient(135deg, var(--highlight), var(--accent1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.gradient-text-white-gold {
+  background: linear-gradient(140deg, #fff 0%, var(--highlight) 38%, var(--accent1) 75%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================================
+   BACK TO TOP
+============================================================ */
+.back-to-top {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 400;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(16,23,34,0.95);
+  border: 1px solid rgba(245,198,91,0.3);
+  color: var(--highlight);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 0 20px rgba(245,198,91,0.1);
+}
+.back-to-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.back-to-top:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 30px var(--glow3);
+  border-color: var(--highlight);
+}
+
+/* ============================================================
+   CHIP RIPPLE
+============================================================ */
+@keyframes chipRipple {
+  to { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+}
+
+/* ============================================================
+   NAV BRAND GLOW
+============================================================ */
+.nav-brand-glow {
+  animation: brandGlow 4s ease-in-out infinite;
+}
+@keyframes brandGlow {
+  0%, 100% { text-shadow: 0 0 20px rgba(245,198,91,0.3); }
+  50%       { text-shadow: 0 0 40px rgba(245,198,91,0.6), 0 0 80px rgba(245,198,91,0.15); }
+}
